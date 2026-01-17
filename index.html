@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Will you be my Valentine? ❤️</title>
+
+  <style>
+    :root{
+      --bg:#fff7f8;
+      --bg2:#ffe3e8;
+      --text:#2b0c10;
+      --muted:#6b2a34;
+      --red:#e11d48;
+      --red2:#b91c1c;
+      --line:#f3c6cd;
+      --shadow: 0 18px 60px rgba(180, 12, 40, .18);
+      --radius: 22px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0; min-height:100vh; color:var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background:
+        radial-gradient(900px 700px at 20% 15%, rgba(225,29,72,.18), transparent 55%),
+        radial-gradient(900px 700px at 85% 25%, rgba(251,113,133,.20), transparent 55%),
+        linear-gradient(180deg, var(--bg), var(--bg2));
+      overflow-x:hidden;
+    }
+
+    /* ---------- GATE SCREEN ---------- */
+    .gate{
+      position:fixed; inset:0;
+      display:grid; place-items:center;
+      padding:18px;
+      z-index:9999;
+    }
+    .gateCard{
+      width:min(780px, 100%);
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.85));
+      border:1px solid var(--line);
+      box-shadow: 0 40px 120px rgba(180, 12, 40, .20);
+      padding:24px;
+      position:relative;
+      overflow:hidden;
+    }
+    .gateCard::before{
+      content:"";
+      position:absolute; inset:-2px;
+      background:
+        radial-gradient(700px 260px at 25% 0%, rgba(225,29,72,.18), transparent 60%),
+        radial-gradient(700px 260px at 85% 10%, rgba(251,113,133,.18), transparent 60%);
+      pointer-events:none;
+    }
+    .gateCard > *{position:relative}
+
+    .topRow{
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      flex-wrap:wrap;
+      margin-bottom:12px;
+    }
+    .miniBadge{
+      display:inline-flex; align-items:center; gap:10px;
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.9);
+      box-shadow: var(--shadow);
+      font-weight:900;
+      color:var(--red2);
+    }
+    .miniBadge span{
+      width:34px; height:34px;
+      display:grid; place-items:center;
+      border-radius:12px;
+      background:linear-gradient(135deg, rgba(225,29,72,.95), rgba(251,113,133,.95));
+      color:white;
+      box-shadow: 0 10px 25px rgba(225,29,72,.18);
+      font-size:18px;
+    }
+
+    .gateTitle{
+      font-size:50px;
+      line-height:1.04;
+      margin:8px 0 10px;
+      letter-spacing:-0.02em;
+      color:var(--red2);
+      font-weight:900;
+    }
+    .gateSub{
+      margin:0 0 16px;
+      color:var(--muted);
+      font-size:15px;
+      line-height:1.6;
+      max-width:68ch;
+      font-weight:700;
+    }
+
+    .btnRow{
+      display:flex; gap:12px; flex-wrap:wrap;
+      margin-top:10px;
+      align-items:center;
+      position:relative;
+      padding-bottom:8px;
+    }
+    button{
+      appearance:none; border:0; cursor:pointer;
+      padding:12px 16px; border-radius:16px;
+      color:var(--text);
+      background:rgba(255,255,255,.92);
+      border:1px solid var(--line);
+      box-shadow: 0 10px 28px rgba(180, 12, 40, .16);
+      transition:.18s transform, .18s left, .18s top, .18s box-shadow;
+      font-weight:900;
+      font-size:14px;
+    }
+    button:hover{transform:translateY(-1px)}
+    button.primary{
+      color:white;
+      background:linear-gradient(135deg, rgba(225,29,72,.98), rgba(251,113,133,.98));
+      border:1px solid rgba(225,29,72,.35);
+      box-shadow: 0 14px 34px rgba(225,29,72,.22);
+    }
+    button.primary:hover{box-shadow: 0 18px 44px rgba(225,29,72,.28)}
+    .noBtn{position:relative}
+
+    .tinyMsg{
+      margin-top:10px;
+      color:var(--red2);
+      font-weight:900;
+      display:none;
+    }
+    .noMsg{
+      margin-top:10px;
+      color:var(--muted);
+      font-weight:800;
+      display:none;
+    }
+
+    /* floating hearts */
+    .heart{
+      position:fixed;
+      pointer-events:none;
+      animation: floatUp 1.5s ease forwards;
+      z-index: 999;
+      text-shadow: 0 10px 25px rgba(0,0,0,.18);
+    }
+    @keyframes floatUp{
+      from{ transform: translateY(0) scale(1); opacity:1;}
+      to{ transform: translateY(-140px) scale(1.6); opacity:0;}
+    }
+
+    /* ---------- MAIN SITE ---------- */
+    .wrap{max-width:1050px; margin:0 auto; padding:26px 18px 80px; display:none;}
+    .header{
+      display:flex; gap:14px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+      margin:8px 0 16px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px;
+      padding:12px 14px; border-radius:999px;
+      background:rgba(255,255,255,.92);
+      border:1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+    .badge{
+      width:42px; height:42px; border-radius:14px;
+      display:grid; place-items:center;
+      background:linear-gradient(135deg, rgba(225,29,72,.95), rgba(251,113,133,.95));
+      color:white;
+      font-size:20px;
+      box-shadow: 0 12px 28px rgba(225,29,72,.22);
+    }
+    .brand h1{font-size:14px; margin:0; color:var(--red2); font-weight:900}
+    .brand p{margin:0; font-size:12px; color:var(--muted); font-weight:800}
+    .headerActions{display:flex; gap:10px; flex-wrap:wrap}
+
+    .card{
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.92);
+      border:1px solid var(--line);
+      box-shadow: var(--shadow);
+      padding:18px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .hero{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:14px;
+      align-items:stretch;
+      margin-top:10px;
+    }
+
+    .big{
+      font-size:42px; line-height:1.06; margin:4px 0 10px;
+      letter-spacing:-0.02em;
+      color:var(--red2);
+      font-weight:900;
+    }
+    .sub{
+      margin:0 0 14px; color:var(--muted);
+      font-size:15px; line-height:1.65;
+      max-width:72ch;
+      font-weight:800;
+      white-space:pre-line;
+    }
+    .pillrow{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px}
+    .pill{
+      padding:9px 12px; border-radius:999px;
+      background:rgba(225,29,72,.08);
+      border:1px solid rgba(225,29,72,.18);
+      color:var(--red2);
+      font-size:13px;
+      font-weight:900;
+    }
+
+    .sectionTitle{
+      margin:20px 2px 10px;
+      font-size:13px; letter-spacing:.14em; text-transform:uppercase;
+      color:var(--red2);
+      opacity:.95;
+      font-weight:900;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:14px;
+      margin-top:12px;
+    }
+    @media (max-width: 900px){ .grid{grid-template-columns:1fr} }
+
+    .miniCard h3{margin:0 0 6px; font-size:15px; color:var(--red2); font-weight:900}
+    .miniCard p{margin:0; color:var(--muted); font-weight:800; line-height:1.6}
+
+    .list{
+      margin:10px 0 0;
+      padding:0;
+      list-style:none;
+      display:grid;
+      gap:10px;
+    }
+    .li{
+      padding:12px 12px;
+      border-radius:16px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.92);
+      display:flex; gap:10px; align-items:flex-start;
+      font-weight:800;
+      color:var(--muted);
+      line-height:1.6;
+    }
+    .dot{
+      width:30px; height:30px;
+      border-radius:12px;
+      display:grid; place-items:center;
+      background:rgba(225,29,72,.10);
+      border:1px solid rgba(225,29,72,.18);
+      font-weight:900;
+      color:var(--red2);
+      flex:0 0 auto;
+    }
+
+    .couponRow{display:grid; gap:10px; margin-top:10px}
+    .coupon{
+      border-radius:18px;
+      border:1px dashed rgba(225,29,72,.35);
+      background:rgba(225,29,72,.06);
+      padding:12px;
+      display:flex; gap:12px; align-items:center; justify-content:space-between;
+      flex-wrap:wrap;
+    }
+    .coupon .left{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+      font-weight:900; color:var(--red2);
+    }
+    .stamp{
+      padding:6px 10px;
+      border-radius:999px;
+      background:rgba(255,255,255,.92);
+      border:1px solid var(--line);
+      font-size:12px;
+      color:var(--muted);
+      font-weight:900;
+    }
+
+    /* Modal */
+    .modalBackdrop{
+      position:fixed; inset:0; background:rgba(0,0,0,.35);
+      display:none; align-items:center; justify-content:center;
+      padding:18px;
+      z-index:99;
+    }
+    .modal{
+      width:min(720px, 100%);
+      border-radius: 22px;
+      background:rgba(255,255,255,.96);
+      border:1px solid var(--line);
+      box-shadow: 0 40px 120px rgba(180, 12, 40, .22);
+      padding:18px;
+      position:relative;
+    }
+    .modal h2{margin:2px 0 10px; color:var(--red2); font-weight:900}
+    .modal p{margin:0 0 12px; color:var(--muted); line-height:1.75; font-weight:800; white-space:pre-line}
+    .close{
+      position:absolute; top:12px; right:12px;
+      width:40px; height:40px; border-radius:14px;
+      display:grid; place-items:center;
+      background:rgba(225,29,72,.08);
+      border:1px solid rgba(225,29,72,.18);
+      cursor:pointer;
+      font-weight:900;
+      color:var(--red2);
+    }
+    .copyRow{display:flex; gap:10px; flex-wrap:wrap; margin-top:8px}
+    .copied{
+      margin-top:10px;
+      color:var(--red2);
+      font-weight:900;
+      display:none;
+    }
+
+    .footer{
+      margin-top:18px;
+      text-align:center;
+      color:var(--muted);
+      font-size:12px;
+      opacity:.95;
+      font-weight:800;
+    }
+
+    /* Small toast for redeem messages */
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom:22px;
+      transform:translateX(-50%);
+      background:rgba(255,255,255,.96);
+      border:1px solid var(--line);
+      box-shadow: var(--shadow);
+      border-radius:999px;
+      padding:10px 14px;
+      font-weight:900;
+      color:var(--red2);
+      display:none;
+      z-index:10000;
+      max-width:min(92vw, 760px);
+      text-align:center;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Gate Screen -->
+  <div class="gate" id="gate">
+    <div class="gateCard">
+      <div class="topRow">
+        <div class="miniBadge"><span>❤️</span> Valentine’s Verification</div>
+        <div class="miniBadge"><span>💌</span> One correct answer</div>
+      </div>
+
+      <div class="gateTitle">Will you be my Valentine?</div>
+      <p class="gateSub" id="gateSub">Choose carefully 😌</p>
+
+      <div class="btnRow" id="btnRow">
+        <button class="primary" id="yesBtn">Yes 💘</button>
+        <button class="noBtn" id="noBtn">No 🙄</button>
+      </div>
+
+      <div class="tinyMsg" id="yesMsg">Correct ✅ unlocking…</div>
+      <div class="noMsg" id="noMsg">“No” is unavailable (for obvious reasons)</div>
+    </div>
+  </div>
+
+  <!-- Main Site -->
+  <div class="wrap" id="main">
+
+    <div class="header">
+      <div class="brand">
+        <div class="badge">❤️</div>
+        <div>
+          <h1 id="siteTitle">Gurman → Simran</h1>
+          <p id="siteSub">Happy Valentine’s Day ❤️</p>
+        </div>
+      </div>
+
+      <div class="headerActions">
+        <button class="primary" id="openBtn">Open the letter 💌</button>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="card">
+        <div class="big" id="headline">Hi Simran ❤️</div>
+        <p class="sub" id="intro">
+OMG I KNEW U WERE GONNA CLICK YES I NEVER HAD ONE DOUBT IN MY MIND
+I LOVE YOU STINK &lt;/3
+        </p>
+
+        <div class="pillrow">
+          <div class="pill">made by Gurman</div>
+          <div class="pill">Valentine’s mode: ON</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sectionTitle">Reasons (the real ones)</div>
+
+    <div class="grid">
+      <div class="card miniCard">
+        <h3>What I love about you</h3>
+        <ul class="list" id="reasons"></ul>
+        <button class="primary" id="shuffleReasons" style="margin-top:12px;">Shuffle</button>
+      </div>
+
+      <div class="card miniCard">
+        <h3>Little promises</h3>
+        <ul class="list" id="promises"></ul>
+      </div>
+
+      <div class="card miniCard">
+        <h3>Coupons you can redeem</h3>
+        <div class="couponRow">
+          <div class="coupon">
+            <div class="left">🍓 One sweet treat <span class="stamp">REDEEM ANYTIME</span></div>
+            <button id="redeem1">Redeem</button>
+          </div>
+          <div class="coupon">
+            <div class="left">🎬 Movie night pick <span class="stamp">NO ARGUMENTS</span></div>
+            <button id="redeem2">Redeem</button>
+          </div>
+          <div class="coupon">
+            <div class="left">🫂 One long hug <span class="stamp">UNLIMITED</span></div>
+            <button id="redeem3">Redeem</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      Happy Valentine’s Day ❤️ made with love
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Letter Modal -->
+  <div class="modalBackdrop" id="backdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Letter">
+      <div class="close" id="closeBtn">✕</div>
+      <h2 id="letterTitle">A letter for you 💌</h2>
+      <p id="letterBody">
+My Dearest Simran,
+
+Happy Valentine’s Day.
+
+I think some people move through the world already shaped for it, and others walk around like something essential was taken from them early on. Not violently, not tragically, just quietly. Like a piece removed before you ever learned its name. I think I was one of those people. Then I met you, and suddenly the absence had an outline.
+
+Being with you feels like stepping into a story that started long before either of us realized we were part of it. Like two things shaped separately but from the same mold, finally recognizing each other. Not because it’s dramatic or magical, but because it feels inevitable. As if the world nudged us together and said, this is where this belongs.
+
+You don’t just make life prettier, even though you do that too. You make it sharper, clearer, more awake. You make things feel intentional. Loving you feels like crossing a threshold, like choosing a path that doesn’t let you pretend anymore. Once you’ve seen what fits, you can’t convince yourself that anything else ever did.
+
+There’s something fairytale-like about you, not in the sense of perfection, but in the way you feel rare. Like something people talk about but don’t expect to actually find. You’re warmth without softness, beauty without fragility, comfort without boredom. You feel like the kind of person stories are built around, not because you’re unreal, but because you’re unforgettable.
+
+With you, love isn’t a dream or a promise. It’s recognition. It’s standing next to someone and knowing that if the world tried to pull you apart, something fundamental would resist. Like you were made to hold each other in place. Like separation would feel unnatural.
+
+On this Valentine’s Day, I want you to know that loving you feels less like escape and more like arrival. Like I didn’t lose something and find it again, but like I finally understood what I had been missing all along. And now that I know, I don’t want to live any other version of the story.
+
+Always yours,
+Gurman ❤️
+      </p>
+      <div class="copyRow">
+        <button class="primary" id="copyLetter">Copy letter</button>
+        <button id="close2">Close</button>
+      </div>
+      <div class="copied" id="copied">Copied ✅</div>
+    </div>
+  </div>
+
+  <script>
+    const HER_NAME = "Simran";
+    const YOUR_NAME = "Gurman";
+    const $ = (id) => document.getElementById(id);
+
+    // Names
+    $("headline").textContent = `Hi ${HER_NAME} ❤️`;
+    $("siteTitle").textContent = `${YOUR_NAME} → ${HER_NAME}`;
+
+    // Floating hearts
+    function popHeart(x, y){
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      const hearts = ["❤️","🤍","💘","💗","💞"];
+      heart.textContent = hearts[Math.floor(Math.random()*hearts.length)];
+      heart.style.left = x + "px";
+      heart.style.top = y + "px";
+      heart.style.fontSize = (14 + Math.random()*18) + "px";
+      document.body.appendChild(heart);
+      setTimeout(()=>heart.remove(), 1500);
+    }
+
+    // Gate
+    const gate = $("gate");
+    const main = $("main");
+    const yesBtn = $("yesBtn");
+    const noBtn = $("noBtn");
+    const noMsg = $("noMsg");
+    const yesMsg = $("yesMsg");
+    const btnRow = $("btnRow");
+
+    function moveNoButton(){
+      const rowRect = btnRow.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+      const maxX = Math.max(0, rowRect.width - btnRect.width);
+      const maxY = 70;
+      const x = Math.floor(Math.random() * (maxX + 1));
+      const y = Math.floor((Math.random() * (maxY + 1)) - (maxY/2));
+      noBtn.style.left = x + "px";
+      noBtn.style.top = y + "px";
+      noBtn.style.position = "relative";
+    }
+
+    let noClicks = 0;
+    const noLines = [
+      "No is currently out of service 😭",
+      "That button is broken (on purpose) 😌",
+      "Be serious… pick again ❤️",
+      "Okay now you’re just playing 💀",
+      "Last warning: choose YES 😤"
+    ];
+
+    noBtn.addEventListener("mouseenter", () => {
+      moveNoButton();
+      noMsg.style.display = "block";
+    });
+
+    noBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      noClicks++;
+      moveNoButton();
+      noMsg.style.display = "block";
+      $("gateSub").textContent = noLines[Math.min(noClicks-1, noLines.length-1)];
+      for(let i=0;i<6;i++){
+        popHeart(e.clientX + (Math.random()*120-60), e.clientY + (Math.random()*80-40));
+      }
+    });
+
+    yesBtn.addEventListener("click", () => {
+      yesMsg.style.display = "block";
+      for(let i=0;i<22;i++){
+        popHeart(window.innerWidth/2 + (Math.random()*260-130), window.innerHeight/2 + (Math.random()*140-70));
+      }
+      setTimeout(() => {
+        gate.style.display = "none";
+        main.style.display = "block";
+        window.scrollTo({top:0, behavior:"smooth"});
+      }, 650);
+    });
+
+    // Poetic personalized lists (shuffle)
+    const loveSets = [
+  [
+    "I didn’t recognize you as new. I recognized you as returning.",
+    "Something in me knew your shape before my mind caught up.",
+    "Being near you feels like remembering something I was never taught."
+  ],
+  [
+    "You touch places in me that were never wounded, only unopened.",
+    "I am quieter with you, and more real.",
+    "You don’t interrupt my life. You continue it."
+  ],
+  [
+    "I was living on the surface of myself before you.",
+    "You drew me inward, where things are heavier and truer.",
+    "Since you, I measure time differently."
+  ],
+  [
+    "I don’t call this love because love is too small a word.",
+    "Whatever this is, it asks me to stay.",
+    "And I do."
+  ]
+];
+
+
+    const promiseSets = [
+  [
+    "I will choose you again each day, especially on the days it would be easier not to.",
+    "I will listen to you without preparing my reply.",
+    "I will treat what you tell me as something entrusted, not offered lightly."
+  ],
+  [
+    "I will stay present when things feel uncertain.",
+    "I will be careful with what you give me, especially your softness.",
+    "I will not mistake closeness for ownership."
+  ],
+  [
+    "I will return even after distance, misunderstanding, or silence.",
+    "I will learn you in seasons, not all at once.",
+    "I will let you change without asking you to stay the same for me."
+  ],
+  [
+    "I will make room for you in the life I am building.",
+    "I will be honest even when honesty costs me comfort.",
+    "I will love you as something ongoing, not something I arrive at and keep."
+  ]
+];
+
+
+    function renderList(ulId, arr, icon){
+      const ul = $(ulId);
+      ul.innerHTML = "";
+      arr.forEach(t=>{
+        const li = document.createElement("li");
+        li.className = "li";
+        li.innerHTML = `<div class="dot">${icon}</div><span>${t}</span>`;
+        ul.appendChild(li);
+      });
+    }
+
+    // initial render
+    renderList("reasons", loveSets[0], "💗");
+    renderList("promises", promiseSets[0], "🤍");
+
+    $("shuffleReasons").addEventListener("click", ()=>{
+      const pickLove = loveSets[Math.floor(Math.random()*loveSets.length)];
+      const pickPromises = promiseSets[Math.floor(Math.random()*promiseSets.length)];
+      renderList("reasons", pickLove, "💗");
+      renderList("promises", pickPromises, "🤍");
+      const r = $("shuffleReasons").getBoundingClientRect();
+      for(let i=0;i<10;i++){
+        popHeart(r.left + r.width/2 + (Math.random()*220-110), r.top + (Math.random()*60-30));
+      }
+    });
+
+    // Toast
+    let toastTimer = null;
+    function showToast(text){
+      const t = $("toast");
+      t.textContent = text;
+      t.style.display = "block";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=>{ t.style.display = "none"; }, 2200);
+    }
+
+    // Redeem buttons
+    function redeemed(btn, text){
+      btn.textContent = "Redeemed ✅";
+      btn.disabled = true;
+      btn.style.opacity = .7;
+      btn.style.cursor = "default";
+      const r = btn.getBoundingClientRect();
+      for(let i=0;i<10;i++){
+        popHeart(r.left + r.width/2 + (Math.random()*160-80), r.top + (Math.random()*60-30));
+      }
+      showToast(text);
+    }
+    $("redeem1").addEventListener("click", (e)=>redeemed(e.target, "Coupon redeemed: one sweet treat ❤️"));
+    $("redeem2").addEventListener("click", (e)=>redeemed(e.target, "Coupon redeemed: you pick the movie 😭"));
+    $("redeem3").addEventListener("click", (e)=>redeemed(e.target, "Coupon redeemed: long hug incoming 🫂"));
+
+    // Modal
+    const openModal = () => $("backdrop").style.display = "flex";
+    const closeModal = () => $("backdrop").style.display = "none";
+    $("openBtn").addEventListener("click", openModal);
+    $("closeBtn").addEventListener("click", closeModal);
+    $("close2").addEventListener("click", closeModal);
+    $("backdrop").addEventListener("click", (e)=>{ if(e.target.id==="backdrop") closeModal(); });
+
+    // Copy letter
+    $("copyLetter").addEventListener("click", async ()=>{
+      try{
+        await navigator.clipboard.writeText($("letterBody").innerText);
+        $("copied").style.display = "block";
+        setTimeout(()=> $("copied").style.display="none", 1200);
+      }catch(e){
+        alert("Copy didn’t work — manually select the text and copy it.");
+      }
+    });
+  </script>
+</body>
+</html>
